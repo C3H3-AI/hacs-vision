@@ -12,7 +12,7 @@
 [![Deutsch](https://img.shields.io/badge/lang-de-green.svg)](README.de.md)
 [![Русский](https://img.shields.io/badge/lang-ru-blue.svg)](README.ru.md)
 
-> **当前版本**: v7.1.4 | **最低 HA 版本**: 2026.1.0
+> **当前版本**: v7.1.5 | **最低 HA 版本**: 2026.1.0
 
 > **⚠️ 后端要求**: 需要 **HACS**（HA ≤ 2026.10）或 **HA 内置 Marketplace**（HA 2026.11+）之一
 
@@ -132,6 +132,15 @@
 ---
 
 ## 更新日志
+
+### v7.1.5 (2026-11-28) — 服务层加固 + 通知本地化
+- **修复**: **集成未就绪时调用服务必崩** — `runtime_data` 在条目处于 SETUP_ERROR / SETUP_RETRY / NOT_LOADED 或重载卸载窗口内不存在，此前直接读取会抛 `AttributeError`；改用 `getattr` 兜底并返回明确错误
+- **修复**: **可预期失败不再污染日志** — 空参数、集成未加载、后端不可用、安装失败、写回令牌不可用由 `HomeAssistantError` 改为 `ServiceValidationError`，映射 400 而不是 HTTP 500 + ERROR 日志
+- **修复**: **通知文案不再硬编码英文** — `find_entity_refs` / `replace_entity_refs` 的持久通知改为从 `translations/` 按 HA 语言取词，中/英/德/俄四语言齐备
+- **新增**: **服务可返回结构化结果** — `find_entity_refs` / `replace_entity_refs` 以 `SupportsResponse.OPTIONAL` 注册，脚本与自动化可通过 `return_response` 直接拿到引用列表与替换统计；取响应的调用不再弹通知，旧调用方行为不变
+- **改进**: **入参校验收紧** — `install_repository` 的 `category` 收窄为 7 项白名单（`services.yaml` 同步补 `template`），`entity_id` / `old_id` / `new_id` 改用 HA 实体选择器
+- **改进**: **失败不再被吞** — `refresh` / `find_entity_refs` / `replace_entity_refs` 的意外异常会如实反映在自动化里，不再显示"服务执行成功"
+- **安装**: **启用 `zip_release`** — HACS / Marketplace 只安装 release 附带的 `hacs_vision.zip`，不再拉整仓 tarball，也装不到默认分支上的未发版代码
 
 ### v7.1.4 (2026-11-11) — 把 2026.11 的修复真正发出去
 - **修复**: **配置流程在 2026.11 必然中止** — `async_step_user` 仍要求存在 `hacs` 集成，而 HA 2026.11 已完整移除它，导致升级前未配置过的实例全部卡在 `hacs_not_found`。现在接受 `hacs` 或 `marketplace` 任一后端
