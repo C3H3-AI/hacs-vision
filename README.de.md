@@ -12,7 +12,7 @@
 [![Deutsch](https://img.shields.io/badge/lang-de-green.svg)](#)
 [![Русский](https://img.shields.io/badge/lang-ru-blue.svg)](README.ru.md)
 
-> **Aktuelle Version**: v7.1.4 | **Minimale HA-Version**: 2026.1.0
+> **Aktuelle Version**: v7.1.5 | **Minimale HA-Version**: 2026.1.0
 
 > **⚠️ Backend-Voraussetzung**: entweder **HACS** (HA ≤ 2026.10) oder das **integrierte Marketplace** (HA 2026.11+)
 
