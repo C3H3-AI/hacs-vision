@@ -1,24 +1,24 @@
 {
-  "domain": "hacs_vision",
-  "name": "HACS Vision",
-  "after_dependencies": [
-    "blueprint",
-    "frontend",
-    "lovelace",
-    "hacs",
-    "marketplace"
-  ],
-  "codeowners": [
-    "@C3H3-AI"
-  ],
-  "config_flow": true,
-  "dependencies": [
-    "http"
-  ],
-  "documentation": "https://github.com/C3H3-AI/hacs-vision",
-  "integration_type": "hub",
-  "iot_class": "calculated",
-  "issue_tracker": "https://github.com/C3H3-AI/hacs-vision/issues",
-  "requirements": [],
-  "version": "7.1.6"
+    "domain": "hacs_vision",
+    "name": "HACS Vision",
+    "after_dependencies": [
+        "blueprint",
+        "frontend",
+        "lovelace",
+        "hacs",
+        "marketplace"
+    ],
+    "codeowners": [
+        "@C3H3-AI"
+    ],
+    "config_flow": true,
+    "dependencies": [
+        "http"
+    ],
+    "documentation": "https://github.com/C3H3-AI/hacs-vision",
+    "integration_type": "hub",
+    "iot_class": "calculated",
+    "issue_tracker": "https://github.com/C3H3-AI/hacs-vision/issues",
+    "requirements": [],
+    "version": "7.1.7"
 }
