@@ -783,6 +783,11 @@ const T = {
   // Input placeholders
   inputRepoPlaceholder: { zh: 'owner/repo、GitHub URL 或组织名', en: 'owner/repo, GitHub URL or org name', de: 'owner/repo, GitHub-URL oder Organisationsname' },
 
+  // Mirror token settings (config-view.js)
+  mirrorTokenSection: { zh: '镜像下载源', en: 'Mirror Download Source', de: 'Spiegel-Downloadquelle' },
+  mirrorTokenEnabled: { zh: '镜像源使用 GitHub 账号', en: 'Use GitHub account with mirror', de: 'GitHub-Konto mit Spiegel verwenden' },
+  mirrorTokenEnabledDesc: { zh: '选国内镜像（hasscn）时，核心会丢弃账号令牌，请求退化为匿名 60 次/小时，几十个仓库一轮更新必然被限流。开启后把令牌注入镜像配置，额度恢复为账号的 5000 次/小时，镜像的下载速度不变。改完需重启 HA 生效', en: 'With the China mirror (hasscn) selected, the core discards the account token and falls back to 60 anonymous requests per hour — a full update of dozens of repos will be rate-limited. Enable this to inject the token into the mirror configuration, restoring the account limit of 5000/hour while keeping the mirror download speed. Requires a Home Assistant restart', de: 'Bei gewähltem China-Spiegel (hasscn) verwirft der Core das Konto-Token und fällt auf 60 anonyme Anfragen pro Stunde zurück. Aktivieren, um das Token in die Spiegel-Konfiguration einzusetzen (5000/Stunde). Neustart erforderlich' },
+
   // Auto-update settings (config-view.js)
   autoUpdateSection: { zh: '自动更新', en: 'Auto Update', de: 'Automatisches Update' },
   autoUpdateEnabled: { zh: '启用自动更新', en: 'Enable Auto Update', de: 'Automatisches Update aktivieren' },

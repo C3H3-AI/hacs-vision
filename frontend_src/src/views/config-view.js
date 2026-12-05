@@ -283,6 +283,11 @@ class ConfigView extends LitElement {
     await this._reloadAutoUpdateSettings();
   }
 
+  async _onMirrorTokenInjection(val) {
+    this._settings = { ...this._settings, mirror_token_injection: val };
+    await this._save();
+  }
+
   _onAutoUpdateNotify(val) {
     this._set('auto_update_notify', val);
   }
@@ -1028,6 +1033,27 @@ class ConfigView extends LitElement {
               </div>
             </div>
           </div>
+
+        <!-- 🪞 镜像源账号 -->
+        <div class="section">
+          <div class="section-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            ${t('mirrorTokenSection')}
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="label">${t('mirrorTokenEnabled')}</div>
+              <div class="desc">${t('mirrorTokenEnabledDesc')}</div>
+            </div>
+            <div class="setting-control">
+              <label class="toggle">
+                <input type="checkbox" .checked=${this._settings.mirror_token_injection ?? false}
+                  @change=${e => this._onMirrorTokenInjection(e.target.checked)}>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
 
         <!-- 🔄 自动更新 -->
         <div class="section">
