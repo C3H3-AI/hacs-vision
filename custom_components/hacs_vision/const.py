@@ -35,6 +35,15 @@ CONF_UPDATE_INTERVAL = "update_interval"
 DEFAULT_UPDATE_INTERVAL = 3600
 
 # ── 自动更新设置 ──
+# ── 镜像源账号注入 ──
+# 第三方中转 profile（如 hasscn）在核心 marketplace 里 `uses_github_account=False`，
+# 于是配置项里明明存着 GitHub 令牌也会被丢弃，所有请求退化为匿名额度
+# （每小时 60 次，遍历几十个已装仓库时必然被限流）。
+# 打开此开关后，本集成在启动时把令牌注入 marketplace 的运行时配置，
+# 让镜像下载路径同样享有账号额度。
+CONF_MIRROR_TOKEN_INJECTION = "mirror_token_injection"
+DEFAULT_MIRROR_TOKEN_INJECTION = False
+
 CONF_AUTO_UPDATE_ENABLED = "auto_update_enabled"
 CONF_AUTO_UPDATE_REPOS = "auto_update_repos"
 CONF_AUTO_UPDATE_INTERVAL = "auto_update_interval"

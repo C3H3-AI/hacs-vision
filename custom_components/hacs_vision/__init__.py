@@ -37,6 +37,7 @@ from .const import DOMAIN, PANEL_TITLE, PANEL_ICON, URL_PATH, VERSION
 from .dependency_checker import DependencyChecker
 from .hacs_data import HACSData
 from .hacs_operator import HACSOperator, async_purge_legacy_snapshots
+from .marketplace_token import async_apply_mirror_token
 from .runtime import VisionConfigEntry, VisionRuntime
 from .services import register_services
 
@@ -138,6 +139,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: VisionConfigEntry) -> bo
             _LOGGER.info("Auto-hid HACS sidebar from settings")
     except Exception as exc:
         _LOGGER.debug("HACS panel auto-hide skipped: %s", exc)
+
+    # 镜像下载源下补回 GitHub 账号令牌（默认关闭，见 const.CONF_MIRROR_TOKEN_INJECTION）
+    try:
+        settings_for_token = await shared_data.get_settings()
+        await async_apply_mirror_token(hass, settings_for_token)
+    except Exception as exc:
+        _LOGGER.debug("Mirror token injection skipped: %s", exc)
 
     # 将侧边栏角标 JS 注册为全局 Lovelace 资源
     try:
