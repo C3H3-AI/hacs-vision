@@ -971,6 +971,8 @@ class HACSOpsMixin:
         "auto_update_enabled", "auto_update_repos", "auto_update_interval",
         "auto_update_notify", "auto_update_restart_time", "language",
         "translation_agent", "translation_langs",
+        # 镜像源账号注入开关：不在白名单里的话，界面点击会返回 success 但值被丢弃
+        "mirror_token_injection",
     }
 
     async def _update_settings(self, body: dict) -> web.Response:
