@@ -12,7 +12,7 @@
 [![Deutsch](https://img.shields.io/badge/lang-de-green.svg)](README.de.md)
 [![Русский](https://img.shields.io/badge/lang-ru-blue.svg)](README.ru.md)
 
-> **当前版本**: v7.1.5 | **最低 HA 版本**: 2026.1.0
+> **当前版本**: v7.1.6 | **最低 HA 版本**: 2026.1.0
 
 > **⚠️ 后端要求**: 需要 **HACS**（HA ≤ 2026.10）或 **HA 内置 Marketplace**（HA 2026.11+）之一
 
@@ -132,6 +132,11 @@
 ---
 
 ## 更新日志
+
+### v7.1.6 (2026-12-05) — 镜像下载源下补回 GitHub 账号令牌
+- **新增**: **`hasscn` 镜像现在也能用账号额度** — 核心 marketplace 的 `MarketplaceConfiguration.from_entry` 里是 `token=... if profile.uses_github_account else None`，而 `CHINA_MIRRORS` 的 `uses_github_account` 是 `False`，于是选了国内镜像，配置项里的令牌会被直接丢弃，所有请求退化为匿名 60 次/小时。装了几十个仓库时一轮更新必然中途耗尽，报错却是「GitHub limits how often the Marketplace can reach it without a GitHub connection」，看着像没登录。新增 `marketplace_token.py`，在镜像 profile 生效时把令牌补回运行时配置，并**按核心同样的参数重建 `GitHubAPI`**（只改 configuration 无效，客户端在 manager 初始化时就已经用空令牌建好了）
+- **开关**: **默认关闭** — 设置项 `mirror_token_injection`，与 `auto_update_enabled` 同级，存在 `.storage/hacs_vision_settings.json`。改的是核心组件的运行时状态，属侵入性操作，国内网络不是问题时不该开着。只注入镜像 profile、不写回磁盘、参数缺一项即放弃、失败只记日志不影响集成启动。改完需重启 HA 才生效（新模块要重新 import）
+- **实测**: 开关关闭时 `github_connected: false`、`github_api_calls_remaining` 为空；开启并重启后为 `github_connected: true`、`github_api_calls_remaining: 4752`，即从匿名额度切到账号的 5000 配额
 
 ### v7.1.5 (2026-11-28) — 服务层加固 + 通知本地化
 - **修复**: **集成未就绪时调用服务必崩** — `runtime_data` 在条目处于 SETUP_ERROR / SETUP_RETRY / NOT_LOADED 或重载卸载窗口内不存在，此前直接读取会抛 `AttributeError`；改用 `getattr` 兜底并返回明确错误
