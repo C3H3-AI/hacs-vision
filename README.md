@@ -12,7 +12,7 @@
 [![Deutsch](https://img.shields.io/badge/lang-de-green.svg)](README.de.md)
 [![Русский](https://img.shields.io/badge/lang-ru-blue.svg)](README.ru.md)
 
-> **当前版本**: v7.1.6 | **最低 HA 版本**: 2026.1.0
+> **当前版本**: v7.1.7 | **最低 HA 版本**: 2026.1.0
 
 > **⚠️ 后端要求**: 需要 **HACS**（HA ≤ 2026.10）或 **HA 内置 Marketplace**（HA 2026.11+）之一
 
@@ -132,6 +132,11 @@
 ---
 
 ## 更新日志
+
+### v7.1.7 (2026-12-05) — 设置页补上镜像源账号开关
+- **修复**: **设置页看不到镜像源开关** — v7.1.6 只做了后端能力，`mirror_token_injection` 是个纯存储键，没有界面入口，只能手改 `.storage/hacs_vision_settings.json`。现在「配置」页「自动更新」上方新增「镜像下载源」区块，带开关，中/英/德/俄四语文案
+- **修复**: **开关点了不生效（静默丢弃）** — 设置保存走 `_ALLOWED_SETTINGS_KEYS` 白名单过滤，新键不在白名单里，界面点击会返回 `{"success": true}` 但值被丢掉，读回仍是旧值。白名单已放行该键
+- **验证**: 三层实测——jsdom + lit 真实渲染确认开关出现在页面上、勾选态随设置变化、模拟点击能触发处理器；设置接口来回切换确认 API 读回与磁盘一致；HA 下发的 `panel.js` md5 与本地构建产物一致
 
 ### v7.1.6 (2026-12-05) — 镜像下载源下补回 GitHub 账号令牌
 - **新增**: **`hasscn` 镜像现在也能用账号额度** — 核心 marketplace 的 `MarketplaceConfiguration.from_entry` 里是 `token=... if profile.uses_github_account else None`，而 `CHINA_MIRRORS` 的 `uses_github_account` 是 `False`，于是选了国内镜像，配置项里的令牌会被直接丢弃，所有请求退化为匿名 60 次/小时。装了几十个仓库时一轮更新必然中途耗尽，报错却是「GitHub limits how often the Marketplace can reach it without a GitHub connection」，看着像没登录。新增 `marketplace_token.py`，在镜像 profile 生效时把令牌补回运行时配置，并**按核心同样的参数重建 `GitHubAPI`**（只改 configuration 无效，客户端在 manager 初始化时就已经用空令牌建好了）
