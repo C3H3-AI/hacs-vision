@@ -1,8 +1,9 @@
 name: Auto Label PR Type
 
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize]
+  workflow_run:
+    workflows: ["PR Label Trigger"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -11,103 +12,79 @@ permissions:
 
 jobs:
   label:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
+      - name: Resolve PR from head_sha
+        id: pr
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const headSha = context.payload.workflow_run.head_sha;
+            const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: headSha
+            });
+            const open = data.find(pr => pr.state === 'open');
+            if (!open) {
+              core.setFailed('未找到关联的 open PR');
+              return;
+            }
+            core.setOutput('number', open.number);
+            core.setOutput('body', open.body || '');
+
       - name: Detect change type and sync label
+        uses: actions/github-script@v7
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-        shell: bash
-        run: |
-
-          echo "Checking change type"
-
-
-          PR_TYPE=$(echo "$PR_BODY" \
-            | grep -E '\[x\].*(bugfix|new feature|refactor|breaking|docs):' \
-            | sed -E 's/.*\] ([^:]+):.*/\1/')
-
-
-          if [[ -z "$PR_TYPE" ]]; then
-            echo "❌ No change type selected"
-            exit 1
-          fi
-
-
-          echo "Detected type: $PR_TYPE"
-
-
-          case "$PR_TYPE" in
-            bugfix)
-              LABEL="🐛 Bug Fix"
-              ;;
-            "new feature")
-              LABEL="✨ Feature"
-              ;;
-            refactor)
-              LABEL="🔧 Refactor"
-              ;;
-            breaking)
-              LABEL="⚠️ Breaking"
-              ;;
-            docs)
-              LABEL="📝 Docs"
-              ;;
-            *)
-              echo "❌ Invalid type: $PR_TYPE"
-              exit 1
-              ;;
-          esac
-
-
-          echo "Target label: $LABEL"
-
-
-          CURRENT_LABELS=$(gh pr view "$PR_NUMBER" \
-            --repo "$REPO" \
-            --json labels \
-            -q '.labels[].name')
-
-
-          if echo "$CURRENT_LABELS" | grep -Fxq "$LABEL"; then
-            echo "✅ Label already exists: $LABEL"
-            exit 0
-          fi
-
-
-          echo "Updating labels"
-
-
-          OLD_LABELS=(
-            "🐛 Bug Fix"
-            "✨ Feature"
-            "🔧 Refactor"
-            "⚠️ Breaking"
-            "📝 Docs"
-          )
-
-
-          for OLD_LABEL in "${OLD_LABELS[@]}"; do
-            if echo "$CURRENT_LABELS" | grep -Fxq "$OLD_LABEL"; then
-              echo "Removing old label: $OLD_LABEL"
-
-              gh pr edit "$PR_NUMBER" \
-                --repo "$REPO" \
-                --remove-label "$OLD_LABEL"
-            fi
-          done
-
-
-          echo "Adding label: $LABEL"
-
-
-          gh pr edit "$PR_NUMBER" \
-            --repo "$REPO" \
-            --add-label "$LABEL"
-
-
-          echo "✅ Label updated: $LABEL"
+          PR_BODY: ${{ steps.pr.outputs.body }}
+        with:
+          script: |
+            const body = process.env.PR_BODY || '';
+            const match = body.match(/\[x\].*(bugfix|new feature|refactor|breaking|docs):/);
+            if (!match) {
+              core.setFailed('No change type selected');
+              return;
+            }
+            const type = match[1];
+            const labels = {
+              'bugfix': '🐛 Bug Fix',
+              'new feature': '✨ Feature',
+              'refactor': '🔧 Refactor',
+              'breaking': '⚠️ Breaking',
+              'docs': '📝 Docs'
+            };
+            const label = labels[type];
+            if (!label) {
+              core.setFailed(`Invalid type: ${type}`);
+              return;
+            }
+            const prNumber = Number(${{ steps.pr.outputs.number }});
+            const { data: current } = await github.rest.issues.listLabelsOnIssue({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber
+            });
+            if (current.some(l => l.name === label)) {
+              core.info(`Label already exists: ${label}`);
+              return;
+            }
+            for (const old of Object.values(labels)) {
+              if (old !== label && current.some(l => l.name === old)) {
+                core.info(`Removing old label: ${old}`);
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: prNumber,
+                  name: old
+                });
+              }
+            }
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+              labels: [label]
+            });
+            core.info(`Label updated: ${label}`);
