@@ -1,0 +1,20 @@
+name: PR Label Trigger
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pr-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  signal:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit trigger
+        run: |
+          echo "PR #${{ github.event.pull_request.number }} ready for labeling"
